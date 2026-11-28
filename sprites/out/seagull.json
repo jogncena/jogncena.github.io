@@ -1,0 +1,38 @@
+{
+  "image": "seagull.png",
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "animations": {
+    "fly": {
+      "row": 0,
+      "frames": 4,
+      "fps": 10,
+      "loop": true
+    },
+    "glide": {
+      "row": 1,
+      "frames": 2,
+      "fps": 3,
+      "loop": true
+    },
+    "dive": {
+      "row": 2,
+      "frames": 4,
+      "fps": 12,
+      "loop": false
+    },
+    "hurt": {
+      "row": 3,
+      "frames": 2,
+      "fps": 12,
+      "loop": false
+    },
+    "death": {
+      "row": 4,
+      "frames": 5,
+      "fps": 9,
+      "loop": false
+    }
+  },
+  "note": "Blickrichtung unten; im Spiel in Flugrichtung drehen. Schatten separat zeichnen."
+}

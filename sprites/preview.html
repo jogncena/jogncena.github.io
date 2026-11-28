@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bären-Sprites</title>
+<style>
+  :root { --bg:#1f2129; --card:#2a2d38; --fg:#e8e8ee; --muted:#9aa0b0; --grass:#608a54; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.4 system-ui, sans-serif; padding:16px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  h2 { font-size:16px; margin:24px 0 8px; color:var(--muted); }
+  .grid { display:flex; flex-wrap:wrap; gap:10px; }
+  .card { background:var(--card); border-radius:8px; padding:8px; text-align:center; }
+  canvas { background:var(--grass); image-rendering:pixelated; display:block; border-radius:4px; }
+  .lbl { font-size:12px; color:var(--muted); margin-top:4px; }
+  label { color:var(--muted); }
+</style>
+</head>
+<body>
+<h1>Bären-Roguelike – Sprites</h1>
+<label>Zoom <input id="zoom" type="range" min="2" max="8" value="4"></label>
+<div id="root"></div>
+<script>
+const SHEETS = ["bear", "crab", "seagull", "effects", "items"];
+const root = document.getElementById("root");
+const zoomEl = document.getElementById("zoom");
+const players = [];
+
+async function load(name) {
+  const meta = await (await fetch(`out/${name}.json`)).json();
+  const img = new Image();
+  img.src = `out/${meta.image}`;
+  await img.decode();
+  const h2 = document.createElement("h2");
+  h2.textContent = name + (meta.note ? " – " + meta.note : "");
+  root.appendChild(h2);
+  const grid = document.createElement("div");
+  grid.className = "grid";
+  root.appendChild(grid);
+  for (const [anim, a] of Object.entries(meta.animations)) {
+    const views = [[anim, false]];
+    if (meta.flipForLeft && anim.endsWith("_" + meta.flipForLeft)) views.push([anim.replace(/side$/, "left (gespiegelt)"), true]);
+    for (const [label, flip] of views) {
+      const card = document.createElement("div");
+      card.className = "card";
+      const c = document.createElement("canvas");
+      const l = document.createElement("div");
+      l.className = "lbl";
+      l.textContent = `${label} · ${a.frames}f @ ${a.fps}fps`;
+      card.append(c, l);
+      grid.appendChild(card);
+      players.push({ c, img, meta, a, flip, t0: performance.now() });
+    }
+  }
+}
+
+function draw(now) {
+  const z = +zoomEl.value;
+  for (const p of players) {
+    const { c, img, meta, a, flip } = p;
+    const fw = meta.frameWidth, fh = meta.frameHeight, s = z * 32 / fw;
+    if (c.width !== fw * s) { c.width = fw * s; c.height = fh * s; }
+    const ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    const dur = 1000 / a.fps;
+    let f = Math.floor((now - p.t0) / dur);
+    f = a.loop ? f % a.frames : f % (a.frames + 4); // Einmal-Animationen: kurz auf letztem Frame stehen
+    f = Math.min(f, a.frames - 1);
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.save();
+    if (flip) { ctx.translate(c.width, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(img, f * fw, a.row * fh, fw, fh, 0, 0, c.width, c.height);
+    ctx.restore();
+  }
+  requestAnimationFrame(draw);
+}
+
+(async () => { for (const s of SHEETS) await load(s); requestAnimationFrame(draw); })();
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+{
+  "image": "bear.png",
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "animations": {
+    "idle_down": {
+      "row": 0,
+      "frames": 4,
+      "fps": 5,
+      "loop": true
+    },
+    "idle_up": {
+      "row": 1,
+      "frames": 4,
+      "fps": 5,
+      "loop": true
+    },
+    "idle_side": {
+      "row": 2,
+      "frames": 4,
+      "fps": 5,
+      "loop": true
+    },
+    "walk_down": {
+      "row": 3,
+      "frames": 6,
+      "fps": 10,
+      "loop": true
+    },
+    "walk_up": {
+      "row": 4,
+      "frames": 6,
+      "fps": 10,
+      "loop": true
+    },
+    "walk_side": {
+      "row": 5,
+      "frames": 6,
+      "fps": 10,
+      "loop": true
+    },
+    "attack_down": {
+      "row": 6,
+      "frames": 5,
+      "fps": 14,
+      "loop": false
+    },
+    "attack_up": {
+      "row": 7,
+      "frames": 5,
+      "fps": 14,
+      "loop": false
+    },
+    "attack_side": {
+      "row": 8,
+      "frames": 5,
+      "fps": 14,
+      "loop": false
+    },
+    "dash_down": {
+      "row": 9,
+      "frames": 4,
+      "fps": 16,
+      "loop": false
+    },
+    "dash_up": {
+      "row": 10,
+      "frames": 4,
+      "fps": 16,
+      "loop": false
+    },
+    "dash_side": {
+      "row": 11,
+      "frames": 4,
+      "fps": 16,
+      "loop": false
+    },
+    "hurt_down": {
+      "row": 12,
+      "frames": 2,
+      "fps": 12,
+      "loop": false
+    },
+    "hurt_up": {
+      "row": 13,
+      "frames": 2,
+      "fps": 12,
+      "loop": false
+    },
+    "hurt_side": {
+      "row": 14,
+      "frames": 2,
+      "fps": 12,
+      "loop": false
+    },
+    "death": {
+      "row": 15,
+      "frames": 6,
+      "fps": 8,
+      "loop": false
+    },
+    "roar": {
+      "row": 16,
+      "frames": 6,
+      "fps": 10,
+      "loop": false
+    },
+    "eat_fish": {
+      "row": 17,
+      "frames": 6,
+      "fps": 8,
+      "loop": false
+    }
+  },
+  "flipForLeft": "side",
+  "note": "Links = 'side' horizontal gespiegelt"
+}
