@@ -1,0 +1,49 @@
+{
+  "image": "effects.png",
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "animations": {
+    "claw_slash": {
+      "row": 0,
+      "frames": 4,
+      "fps": 18,
+      "loop": false
+    },
+    "hit_spark": {
+      "row": 1,
+      "frames": 4,
+      "fps": 18,
+      "loop": false
+    },
+    "dust": {
+      "row": 2,
+      "frames": 4,
+      "fps": 12,
+      "loop": false
+    },
+    "death_puff": {
+      "row": 3,
+      "frames": 5,
+      "fps": 12,
+      "loop": false
+    },
+    "roar_wave": {
+      "row": 4,
+      "frames": 4,
+      "fps": 12,
+      "loop": false
+    },
+    "water_splash": {
+      "row": 5,
+      "frames": 4,
+      "fps": 12,
+      "loop": false
+    },
+    "sparkle": {
+      "row": 6,
+      "frames": 4,
+      "fps": 8,
+      "loop": true
+    }
+  }
+}
