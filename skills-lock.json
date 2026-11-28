@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "spritecook-generate-sprites": {
+      "source": "SpriteCook/skills",
+      "commit": "73e630132eb24507b2a8e1973c2521f9dd36d8c5",
+      "sourceType": "github",
+      "skillPath": "skills/spritecook-generate-sprites/SKILL.md",
+      "computedHash": "a9ebb25e96e074acf62ad0d42a9de8cea19c890202e9101185f8ad9747ff4909"
+    }
+  }
+}
