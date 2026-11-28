@@ -6,6 +6,10 @@
       "headers": {
         "Authorization": "Bearer ${SPRITECOOK_API_KEY:-set-via-network-secret}"
       }
+    },
+    "spritefusion": {
+      "type": "http",
+      "url": "https://www.spritefusion.com/mcp"
     }
   }
 }
