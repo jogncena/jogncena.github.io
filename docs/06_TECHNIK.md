@@ -48,6 +48,11 @@ jogncena.github.io/
 | Einheitlicher Look | `core/palette.gd` | Materialien `M_<farbe>` aus Blender werden beim Laden durch die Spiel-Materialien ersetzt. |
 | Spieler | `player/player.gd` | Zustände GROUND / SWIM / BOAT, Atemluft, Klettern, Interaktion über Gruppe `interactable` (`get_prompt()`, `interact()`). |
 | Kamera | `player/camera_rig.gd` | Orbit, SpringArm-Kollision, Unterwasser-Nebel. |
+| Tag & Nacht | `world/day_night.gd` | Spielzeit 0–24 h (20 Min./Tag), Stimmungs-Stützpunkte Tag/Abend/Nacht aus `env_*`-Palettenfarben, steuert Sonne, Mond, Himmel, Nebel, Meeresfarben. Signale `night_started`, `day_started`, `hour_changed`. |
+| Lagerfeuer | `world/campfire.gd` + `main.gd` | `Game.rest_requested` → Abblenden, Nacht überspringen, `Game.apply_level_ups()`, heilen, Respawn-Punkt setzen, speichern. |
+| Speichern | `autoload/game.gd` | Versioniertes JSON in `user://saves/slot1.json` (Gold, Inventar, Klasse, EP/Stufe, geöffnete Truhen, Uhrzeit, Lagerfeuer). |
+| Geisterschiffe | `ships/sloop.gd` (`faction = "ghost"`) | Ab 23 Uhr ohne Rast: jagt den Spieler, keine Kollision (gleitet durch Inseln), durchscheinend, Geisterkälte-Schaden; verschwindet bei Sonnenaufgang. |
+| Items | `data/items.json` | Slots, Klasse, 6 Seltenheiten, `stats`. |
 
 ## Geplante Architektur (ab M1–M3)
 

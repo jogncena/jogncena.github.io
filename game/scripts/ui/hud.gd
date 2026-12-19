@@ -5,6 +5,12 @@ extends CanvasLayer
 
 signal start_requested
 
+const RARITY_NAMES := {"common": "Gewöhnlich", "uncommon": "Ungewöhnlich", "rare": "Selten",
+		"epic": "Episch", "legendary": "Legendär", "cursed": "Verflucht"}
+const STAT_NAMES := {"melee_dmg": "Nahkampf", "ranged_dmg": "Fernkampf", "spell_dmg": "Zauber", "armor": "Rüstung",
+		"mana": "Mana", "speed": "Tempo %", "luck": "Glück", "breath": "Atemluft s", "swim_speed": "Schwimmen %",
+		"night_vision": "Nachtsicht", "ghost_res": "Geisterschutz %", "fire_res": "Feuerschutz %", "heal": "Heilung"}
+
 var _gold: Label
 var _prompt: Label
 var _toast: Label
@@ -18,7 +24,12 @@ var _title: Control
 var _class_label: Label
 var _pause: Control
 var _toast_tw: Tween
+var _clock: Label
+var _level: Label
+var _fade: ColorRect
+var _continue_label: Label
 var started := false
+var has_save := false
 
 
 func _ready() -> void:
@@ -42,6 +53,20 @@ func _ready() -> void:
 	_label(_breath_box, "Atemluft", 16, Palette.color("foam"))
 	_breath = _bar(_breath_box, Palette.color("sea_light"))
 	_breath_box.visible = false
+
+	_clock = _label(root, "", 24, Palette.color("paper"))
+	_clock.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_clock.offset_left = -360
+	_clock.offset_right = -24
+	_clock.offset_top = 18
+	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_level = _label(root, "", 17, Palette.color("gold"))
+	_level.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_level.offset_left = -420
+	_level.offset_right = -24
+	_level.offset_top = 52
+	_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_set_level(0, 100, 1)
 
 	_prompt = _label(root, "", 24, Color.WHITE)
 	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -86,16 +111,47 @@ func _ready() -> void:
 	_help.offset_right = 560
 	_help.offset_top = -170
 	_help.offset_bottom = 170
-	_label(_help, "STEUERUNG\n\nWASD  laufen / rudern\nMaus  Kamera, Mausrad Zoom\nShift  sprinten / schneller schwimmen\nLeertaste  springen / auftauchen / klettern\nC oder Strg  tauchen\nE  benutzen (Boot, Truhe)\nR  Boot aufrichten\nTab / I  Seesack\nEsc  Pause\n\nZiel M0: Finde die Truhen. Eine liegt am Grund\nbeim Wrack östlich vom Steg ...", 18, Palette.color("paper"))
+	_label(_help, "STEUERUNG\n\nE am Lagerfeuer  rasten, speichern, aufsteigen\nWASD  laufen / rudern\nMaus  Kamera, Mausrad Zoom\nShift  sprinten / schneller schwimmen\nLeertaste  springen / auftauchen / klettern\nC oder Strg  tauchen\nE  benutzen (Boot, Truhe)\nR  Boot aufrichten\nTab / I  Seesack\nEsc  Pause\n\nFinde die Truhen (eine liegt beim Wrack östlich vom Steg).\nNachts: am Lagerfeuer rasten - sonst kommen Geisterschiffe!", 18, Palette.color("paper"))
 	_help.visible = false
 
 	_build_title(root)
 	_build_pause(root)
+	_fade = ColorRect.new()
+	_fade.color = Color(0.02, 0.02, 0.05, 0.0)
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_fade)
 
 	Game.gold_changed.connect(func(g: int) -> void: _gold.text = "%d Dublonen" % g)
 	Game.message.connect(show_toast)
 	Game.item_added.connect(func(_it: Dictionary) -> void: _refresh_inventory())
 	Game.class_changed.connect(func(_c: String) -> void: _refresh_class())
+	Game.xp_changed.connect(_set_level)
+
+
+func _set_level(xp: int, needed: int, lvl: int) -> void:
+	var hint := "  - am Lagerfeuer aufsteigen!" if xp >= needed else ""
+	_level.text = "Stufe %d   EP %d / %d%s" % [lvl, xp, needed, hint]
+
+
+func _process(_delta: float) -> void:
+	var dn := DayNight.instance
+	if dn and _clock:
+		_clock.text = ("Nacht  " if dn.is_night() else "Tag  ") + dn.clock_text()
+		_clock.add_theme_color_override("font_color", Palette.color("ghost_glow") if dn.is_night() else Palette.color("paper"))
+
+
+## Bildschirm abdunkeln (Rasten). Mit await benutzen.
+func fade_to(alpha: float, time: float) -> void:
+	var tw := create_tween()
+	tw.tween_property(_fade, "color:a", alpha, time)
+	await tw.finished
+
+
+func set_continue_info(text: String) -> void:
+	has_save = text != ""
+	if _continue_label:
+		_continue_label.text = text
 
 
 func connect_player(p: Player) -> void:
@@ -127,7 +183,12 @@ func _refresh_inventory() -> void:
 	for it in Game.inventory:
 		var cls: String = it["class"]
 		var tag: String = Game.CLASSES[cls]["name"] if Game.CLASSES.has(cls) else ("Ritter" if cls == "knight" else "alle")
-		lines.append("- %s  [%s, %s]" % [it["name"], tag, it["rarity"]])
+		var rar: String = RARITY_NAMES.get(it.get("rarity", "common"), "?")
+		var st: Array = []
+		var stats: Dictionary = it.get("stats", {})
+		for k in stats:
+			st.append("%s %+d" % [STAT_NAMES.get(k, k), stats[k]])
+		lines.append("- %s  [%s, %s]%s" % [it["name"], rar, tag, ("\n    " + ", ".join(st)) if not st.is_empty() else ""])
 	_inv_list.text = "\n".join(lines)
 
 
@@ -139,6 +200,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			Game.set_player_class("ninja")
 		elif event.is_action_pressed("class_3"):
 			Game.set_player_class("mage")
+		elif event.is_action_pressed("new_game") and has_save:
+			Game.new_game()
+			get_tree().reload_current_scene()
 		elif (event is InputEventMouseButton and event.pressed) or event.is_action_pressed("jump"):
 			start_game()
 		return
@@ -190,7 +254,7 @@ func _build_title(root: Control) -> void:
 	_title.add_child(box)
 	var t := _label(box, "SALTGRAVE", 96, Palette.color("gold"))
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var s := _label(box, "Prototyp M0 - Erste Seemeile", 26, Palette.color("paper"))
+	var s := _label(box, "Prototyp M0.2 - Tag & Nacht", 26, Palette.color("paper"))
 	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var sp := Control.new()
 	sp.custom_minimum_size = Vector2(0, 30)
@@ -201,6 +265,8 @@ func _build_title(root: Control) -> void:
 	_class_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var go := _label(box, "\nKlicken oder Leertaste zum Ablegen", 22, Palette.color("lantern_glow"))
 	go.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_continue_label = _label(box, "", 18, Palette.color("paper"))
+	_continue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var v := _label(box, Game.version_string(), 14, Color(1, 1, 1, 0.4))
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_refresh_class()

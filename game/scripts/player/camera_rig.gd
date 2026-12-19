@@ -8,13 +8,13 @@ var target: Node3D
 var yaw: float = 0.0
 var pitch: float = -0.25
 var environment: Environment
+var day_night: DayNight
 
 var _arm: SpringArm3D
 var _cam: Camera3D
 var _distance: float = 5.0
 var _want_distance: float = 5.0
 var _was_underwater := false
-var _above_fog: Dictionary = {}
 
 
 func _ready() -> void:
@@ -66,19 +66,12 @@ func _update_underwater() -> void:
 		return
 	var p := _cam.global_position
 	var under := p.y < Ocean.height_at(p.x, p.z) - 0.05
-	if under == _was_underwater:
-		return
-	_was_underwater = under
+	if day_night:
+		day_night.underwater = under
 	if under:
-		_above_fog = {
-			"color": environment.fog_light_color,
-			"density": environment.fog_density,
-			"sky": environment.fog_sky_affect,
-		}
-		environment.fog_light_color = Palette.color("sea_deep").lightened(0.05)
+		environment.fog_light_color = Palette.color("env_underwater")
 		environment.fog_density = 0.07
 		environment.fog_sky_affect = 1.0
-	else:
-		environment.fog_light_color = _above_fog.get("color", environment.fog_light_color)
-		environment.fog_density = _above_fog.get("density", 0.004)
-		environment.fog_sky_affect = _above_fog.get("sky", 0.6)
+	elif under != _was_underwater:
+		environment.fog_sky_affect = 0.25
+	_was_underwater = under

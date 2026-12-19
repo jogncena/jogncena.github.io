@@ -1,18 +1,22 @@
 class_name Island
 extends StaticBody3D
-## Prozedurale Low-Poly-Insel (Platzhalter bis zum Insel-Baukasten aus Blender).
-## Höhenfeld + Facetten + Vertex-Farben nach Höhe/Steigung, Bäume, Felsen.
+## Prozedurale Insel (Platzhalter bis zum Insel-Baukasten aus Blender).
+## Höhenfeld mit weichen Normalen, Hügel/Plateaus statt Einzelberg, Vertex-Farben nach Höhe/Steigung.
+## Jede Insel hat einen Namen und ein Ziel (siehe docs/01_GAME_DESIGN.md §10).
 
 const SEABED := -18.0
 
 @export var island_seed: int = 1
 @export var radius: float = 50.0
 @export var peak: float = 12.0
-@export var style: String = "forest" ## forest | rocky | ruins
+@export var style: String = "forest" ## forest | rocky | ruins | jungle
+@export var island_name: String = ""
+@export_multiline var goal: String = ""
 @export var cell: float = 3.0
 
 var noise := FastNoiseLite.new()
 var detail := FastNoiseLite.new()
+var hills := FastNoiseLite.new()
 var rng := RandomNumberGenerator.new()
 
 
@@ -24,6 +28,8 @@ func _ready() -> void:
 	noise.frequency = 0.012
 	detail.seed = island_seed + 77
 	detail.frequency = 0.05
+	hills.seed = island_seed + 311
+	hills.frequency = 0.022
 	_build_terrain()
 	_decorate()
 
@@ -35,8 +41,13 @@ func height_local(x: float, z: float) -> float:
 	var h: float
 	if d < 1.0:
 		var t := 1.0 - d
-		h = 0.7 + (peak - 0.7) * pow(t, 1.5)
-		h += detail.get_noise_2d(x, z) * 2.2 * smoothstep(0.0, 0.5, t)
+		if style == "rocky":
+			h = 0.7 + (peak - 0.7) * pow(t, 1.5)
+		else:
+			# Strand -> Plateau mit mehreren Hügeln statt eines einzelnen Kegels
+			var hill := hills.get_noise_2d(x, z) * 0.5 + 0.5
+			h = 0.7 + (peak - 0.7) * smoothstep(0.05, 0.6, t) * (0.25 + 0.75 * hill * hill)
+		h += detail.get_noise_2d(x, z) * 1.4 * smoothstep(0.0, 0.5, t)
 	else:
 		h = 0.7 - (d - 1.0) * radius * 0.38
 	return maxf(h, SEABED)
@@ -54,7 +65,16 @@ func _color_for(h: float, slope: float, x: float, z: float) -> Color:
 		return Palette.color("stone_light")
 	if style == "ruins":
 		return Palette.color("leaf_dead") if n > 0.15 else Palette.color("grass")
+	if style == "jungle":
+		return Palette.color("jungle") if n > -0.2 else Palette.color("grass_dark")
 	return Palette.color("grass") if n > -0.1 else Palette.color("grass_dark")
+
+
+func normal_local(x: float, z: float) -> Vector3:
+	var e := 0.8
+	var dx := height_local(x + e, z) - height_local(x - e, z)
+	var dz := height_local(x, z + e) - height_local(x, z - e)
+	return Vector3(-dx, 2.0 * e, -dz).normalized()
 
 
 func _build_terrain() -> void:
@@ -89,7 +109,8 @@ func _build_terrain() -> void:
 				var center := (p0 + p1 + p2) / 3.0
 				var n := (p1 - p0).cross(p2 - p0).normalized()
 				var slope := 1.0 - absf(n.y)
-				Mesher.tri(st, p0, p1, p2, Vector3.UP, _color_for(center.y, slope, center.x, center.z))
+				Mesher.tri_smooth(st, p0, p1, p2, normal_local(p0.x, p0.z), normal_local(p1.x, p1.z),
+						normal_local(p2.x, p2.z), _color_for(center.y, slope, center.x, center.z))
 	var mesh := st.commit()
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
@@ -114,6 +135,9 @@ func random_land_point(min_h: float, max_h: float, tries: int = 30) -> Vector3:
 
 
 func _decorate() -> void:
+	if style == "jungle":
+		_decorate_jungle()
+		return
 	var tree_count := int(radius * (0.9 if style == "forest" else 0.35))
 	for i in tree_count:
 		var p := random_land_point(1.8, peak * 0.75)
@@ -133,6 +157,51 @@ func _decorate() -> void:
 			_palm(p)
 	if style == "ruins":
 		_ruins()
+
+
+func _decorate_jungle() -> void:
+	for i in int(radius * 1.6):
+		var p := random_land_point(1.2, peak)
+		if p == Vector3.INF:
+			continue
+		var r := rng.randf()
+		if r < 0.35:
+			_palm(p)
+		elif r < 0.6:
+			_jungle_tree(p)
+		else:
+			_bush(p)
+	for i in int(radius * 0.15):
+		var p := random_land_point(-4.0, peak)
+		if p != Vector3.INF:
+			_rock(p, rng.randf_range(0.6, 1.8))
+
+
+func _jungle_tree(p: Vector3) -> void:
+	var s := rng.randf_range(1.0, 1.8)
+	var root := Node3D.new()
+	root.position = p - Vector3(0, 0.3, 0)
+	root.rotation.y = rng.randf() * TAU
+	root.scale = Vector3.ONE * s
+	add_child(root)
+	Mesher.part(root, Mesher.cyl(0.18, 0.32, 4.5, 7), "wood", Vector3(0, 2.25, 0))
+	for i in 3:
+		var off := Vector3(rng.randf_range(-1.0, 1.0), 4.6 + i * 0.5, rng.randf_range(-1.0, 1.0))
+		Mesher.part(root, Mesher.sphere(1.5, 8, 5), "jungle" if i % 2 == 0 else "leaf", off, Vector3.ZERO, Vector3(1.3, 0.7, 1.3))
+	_add_trunk_collision(root.position, 0.3 * s, 4.5 * s)
+
+
+func _bush(p: Vector3) -> void:
+	var root := Node3D.new()
+	root.position = p
+	add_child(root)
+	for i in 3:
+		Mesher.part(root, Mesher.sphere(0.6, 7, 4), "leaf" if i == 0 else "jungle",
+				Vector3(rng.randf_range(-0.5, 0.5), 0.35, rng.randf_range(-0.5, 0.5)), Vector3.ZERO, Vector3(1.2, 0.8, 1.2))
+	if rng.randf() < 0.5:
+		var c := "flower_red" if rng.randf() < 0.5 else "flower_yellow"
+		for i in 3:
+			Mesher.part(root, Mesher.sphere(0.12, 6, 3), c, Vector3(rng.randf_range(-0.6, 0.6), 0.75, rng.randf_range(-0.6, 0.6)))
 
 
 func _add_trunk_collision(pos: Vector3, r: float, h: float) -> void:

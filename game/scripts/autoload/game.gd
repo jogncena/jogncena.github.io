@@ -8,6 +8,8 @@ signal gold_changed(amount: int)
 signal item_added(item: Dictionary)
 signal message(text: String)
 signal class_changed(player_class: String)
+signal xp_changed(xp: int, needed: int, level: int)
+signal rest_requested(campfire: Node3D)
 
 const CLASSES := {
 	"pirate": {"name": "Pirat", "desc": "Säbel & Pistolen. Meister der Kanonen."},
@@ -19,6 +21,13 @@ var gold: int = 0
 var inventory: Array[Dictionary] = []
 var player_class: String = "pirate"
 var item_db: Dictionary = {}
+var xp: int = 0
+var level: int = 1
+var skill_points: int = 0
+var opened_chests: Array[String] = []
+
+const SAVE_PATH := "user://saves/slot1.json"
+const SAVE_VERSION := 1
 
 var _rng := RandomNumberGenerator.new()
 
@@ -57,6 +66,93 @@ func add_item(item_id: String) -> void:
 
 func notify(text: String) -> void:
 	message.emit(text)
+
+
+# ------------------------------------------------------------ Erfahrung
+# Erfahrung sammelt sich überall – aufsteigen kann man NUR beim Rasten am Lagerfeuer.
+
+func xp_needed() -> int:
+	return 100 * level
+
+
+func add_xp(amount: int) -> void:
+	xp += amount
+	xp_changed.emit(xp, xp_needed(), level)
+	if xp >= xp_needed():
+		notify("Genug Erfahrung für Stufe %d – raste an einem Lagerfeuer, um aufzusteigen." % (level + 1))
+
+
+## Wird vom Lagerfeuer aufgerufen. Gibt die Anzahl neuer Stufen zurück.
+func apply_level_ups() -> int:
+	var ups := 0
+	while xp >= xp_needed():
+		xp -= xp_needed()
+		level += 1
+		skill_points += 1
+		ups += 1
+	xp_changed.emit(xp, xp_needed(), level)
+	return ups
+
+
+func max_health() -> float:
+	return 100.0 + (level - 1) * 10.0
+
+
+# ------------------------------------------------------------ Speichern (nur am Lagerfeuer)
+
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+
+
+func save_game(world: Dictionary) -> void:
+	DirAccess.make_dir_recursive_absolute(SAVE_PATH.get_base_dir())
+	var ids: Array[String] = []
+	for it in inventory:
+		ids.append(it["id"])
+	var data := {
+		"version": SAVE_VERSION, "gold": gold, "inventory": ids, "class": player_class,
+		"xp": xp, "level": level, "skill_points": skill_points, "opened_chests": opened_chests,
+		"world": world, "saved_at": Time.get_datetime_string_from_system(),
+	}
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(data, "\t"))
+
+
+func load_save() -> Dictionary:
+	if not has_save():
+		return {}
+	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var data = JSON.parse_string(f.get_as_text()) if f else null
+	if typeof(data) != TYPE_DICTIONARY:
+		return {}
+	gold = int(data.get("gold", 0))
+	inventory.clear()
+	for id in data.get("inventory", []):
+		if item_db.has(id):
+			inventory.append(item_db[id])
+	player_class = data.get("class", "pirate")
+	xp = int(data.get("xp", 0))
+	level = int(data.get("level", 1))
+	skill_points = int(data.get("skill_points", 0))
+	opened_chests.clear()
+	for c in data.get("opened_chests", []):
+		opened_chests.append(str(c))
+	gold_changed.emit(gold)
+	class_changed.emit(player_class)
+	xp_changed.emit(xp, xp_needed(), level)
+	return data
+
+
+func new_game() -> void:
+	if has_save():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	gold = 0
+	inventory.clear()
+	xp = 0
+	level = 1
+	skill_points = 0
+	opened_chests.clear()
 
 
 ## Würfelt ein Item, bevorzugt passend zur Klasse des Spielers (70 %).
@@ -107,6 +203,7 @@ func _setup_input() -> void:
 		"class_1": [KEY_1],
 		"class_2": [KEY_2],
 		"class_3": [KEY_3],
+		"new_game": [KEY_N],
 	}
 	for action: String in keys:
 		if not InputMap.has_action(action):

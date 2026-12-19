@@ -71,7 +71,7 @@ jobs:
 
       - name: Rauchtest (Spiel startet, Boot schwimmt, Truhe gibt Beute)
         run: |
-          ~/godot/godot --headless --path game -- --smoke 2>&1 | tee smoke.log
+          timeout 300 ~/godot/godot --headless --path game -- --smoke 2>&1 | tee smoke.log
           grep -q "SMOKE OK" smoke.log
 
       - name: Windows exportieren

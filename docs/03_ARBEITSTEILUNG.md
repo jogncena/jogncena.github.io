@@ -16,9 +16,9 @@
 ## Der Grafik-Kreislauf (pro Asset)
 
 ```
- 1. Claude schreibt Brief            (docs/05_CHATGPT_AUFTRAEGE.md)
+ 1. Claude pflegt Master-Prompt + Backlog (docs/05_CHATGPT_AUFTRAEGE.md)
           │
- 2. Du: Master-Prompt + Brief → ChatGPT
+ 2. Du: Master-Prompt einmal → ChatGPT, dann "Start mit A" / "WEITER"
           │
  3. ChatGPT liefert: a) Konzeptbild  b) Blender-Python-Skript
           │

@@ -17,7 +17,12 @@ const STATIONS := [
 
 @export var anchored := true
 @export var ship_name := "Krähenkind"
-@export var faction := "pirate" ## pirate | knight | mage | ninja  (Crew-Thema, nie gemischt!)
+@export var faction := "pirate" ## pirate | knight | mage | ninja | ghost  (Crew-Thema, nie gemischt!)
+
+## Geisterschiff: jagt dieses Ziel, ist durchscheinend und gleitet durch alles hindurch.
+## Nur Abyssfrucht-Kräfte und Magie können ihm schaden (Kampf ab M3).
+var hunt_target: Node3D = null
+const GHOST_SPEED := 6.0
 
 var _anchor_pos := Vector3.ZERO
 var _anchor_yaw := 0.0
@@ -46,6 +51,11 @@ func _ready() -> void:
 	var model := AssetLib.instance_model(MODEL_ID)
 	if model:
 		add_child(model)
+	elif faction == "ghost":
+		var hull := HullBuilder.build(STATIONS, SCALE, "drowned_green", "drowned_pale", "ghost_glow")
+		add_child(hull["mesh"])
+		points = hull["points"]
+		_build_rigging()
 	else:
 		var hull := HullBuilder.build(STATIONS, SCALE, "wood_dark", "wood", "metal_dark")
 		add_child(hull["mesh"])
@@ -59,10 +69,12 @@ func _ready() -> void:
 	shape.points = points
 	col.shape = shape
 	add_child(col)
+	if faction == "ghost":
+		_make_ghostly()
 
 
 func _build_rigging() -> void:
-	var sail_col := "cloth_dark" if faction == "pirate" else "cloth_white"
+	var sail_col := "cloth_dark" if faction == "pirate" else ("drowned_pale" if faction == "ghost" else "cloth_white")
 	# Deck
 	Mesher.part(self, Mesher.box(Vector3(4.2, 0.12, 11.0)), "wood", Vector3(0, 1.75, 0.3))
 	# Mast, Baum, Bugspriet
@@ -91,7 +103,41 @@ func _build_rigging() -> void:
 	add_child(l)
 
 
+func _make_ghostly() -> void:
+	anchored = false
+	collision_layer = 0
+	collision_mask = 0
+	for n in find_children("*", "MeshInstance3D", true, false):
+		(n as MeshInstance3D).transparency = 0.45
+	var l := OmniLight3D.new()
+	l.light_color = Palette.color("ghost_glow")
+	l.light_energy = 3.0
+	l.omni_range = 30.0
+	l.position = Vector3(0, 6, 0)
+	add_child(l)
+
+
+## Langsam abtauchen und verschwinden (bei Sonnenaufgang).
+func vanish() -> void:
+	hunt_target = null
+	var tw := create_tween()
+	for n in find_children("*", "MeshInstance3D", true, false):
+		tw.parallel().tween_property(n, "transparency", 1.0, 3.0)
+	tw.tween_callback(queue_free)
+
+
 func _physics_process(_delta: float) -> void:
+	if hunt_target:
+		var to := hunt_target.global_position - global_position
+		to.y = 0.0
+		var dir := to.normalized()
+		var hv := Vector3(linear_velocity.x, 0, linear_velocity.z)
+		if hv.length() < GHOST_SPEED:
+			apply_central_force(dir * mass * 2.0)
+		var fwd := -global_transform.basis.z
+		var yaw_err := wrapf(atan2(-dir.x, -dir.z) - atan2(-fwd.x, -fwd.z), -PI, PI)
+		apply_torque(Vector3.UP * yaw_err * mass * 8.0 - Vector3.UP * angular_velocity.y * mass * 6.0)
+		return
 	if not anchored:
 		return
 	# Ankerkette: weiche Feder zur Ankerposition + Ausrichtung halten
@@ -103,6 +149,8 @@ func _physics_process(_delta: float) -> void:
 
 
 func get_prompt(_player: Node3D) -> String:
+	if faction == "ghost":
+		return ""
 	return "[E] Schaluppe '%s' ansehen" % ship_name
 
 

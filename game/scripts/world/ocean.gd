@@ -1,6 +1,6 @@
 class_name Ocean
 extends Node3D
-## Stilisierter Low-Poly-Ozean.
+## Stilisierter Ozean (weich schattiert, Farben folgen dem Tag-/Nachtzyklus).
 ## Die Wellenformel existiert ZWEIMAL identisch: hier in GDScript (für Auftrieb/Physik)
 ## und im Shader (für die Optik). Der Shader-Code wird aus WAVES generiert,
 ## damit beide nie auseinanderlaufen.
@@ -71,6 +71,12 @@ func _ready() -> void:
 	add_child(_far)
 
 
+func set_colors(deep: Color, mid: Color, crest: Color) -> void:
+	_material.set_shader_parameter("deep_color", deep)
+	_material.set_shader_parameter("mid_color", mid)
+	_material.set_shader_parameter("crest_color", crest)
+
+
 func _process(delta: float) -> void:
 	time += delta
 	_material.set_shader_parameter("wave_time", time)
@@ -127,7 +133,7 @@ uniform vec3 mid_color : source_color;
 uniform vec3 crest_color : source_color;
 uniform vec3 foam_color : source_color;
 
-varying flat vec3 v_normal_world;
+varying vec3 v_normal_world;
 varying float v_height;
 
 float wave_h(vec2 p) {
@@ -158,13 +164,13 @@ void fragment() {
 		n = -n;
 	}
 	NORMAL = n;
-	float t = clamp(v_height * 1.1 + 0.45, 0.0, 1.0);
+	float t = clamp(v_height * 0.9 + 0.3, 0.0, 1.0);
 	vec3 col = mix(deep_color, mid_color, smoothstep(0.0, 0.6, t));
 	col = mix(col, crest_color, smoothstep(0.6, 0.95, t));
 	float foam = smoothstep(0.62, 0.78, v_height);
 	col = mix(col, foam_color, foam * 0.75);
-	ALBEDO = col;
-	ROUGHNESS = 0.3;
-	SPECULAR = 0.35;
+	ALBEDO = col * 0.78;
+	ROUGHNESS = 0.5;
+	SPECULAR = 0.15;
 }
 """ % [h_lines, dx_lines, dz_lines]

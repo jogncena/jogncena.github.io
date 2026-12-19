@@ -1,7 +1,7 @@
 # ⚓ SALTGRAVE
 
-**Ein düsteres Low-Poly-Piratenabenteuer in ewiger Dämmerung.**
-Vom Ruderboot zur Galeone – als Pirat, Ninja, Magier oder Ritter. Inseln erkunden, tauchen, Schiffe kapern, verfluchte Abyssfrüchte essen, eine eigene Insel bauen. Später mit Freunden.
+**Ein farbenfrohes Piratenabenteuer: knallige Sonnentage, gefährliche Nächte.**
+Vom Ruderboot zur Galeone – als Pirat, Ninja, Magier oder Ritter. Inseln mit eigenen Aufgaben erkunden, tauchen, Schiffe kapern, Abyssfrüchte essen und ihre Kräfte weiterentwickeln, Kleidung finden und herstellen, eine eigene Insel bauen. Nachts am Lagerfeuer rasten – oder den Geisterschiffen begegnen. Später mit Freunden.
 
 ![Saltgrave Prototyp](docs/screenshots/dock.jpg)
 
@@ -14,26 +14,26 @@ Alle bisherigen Versionen: [Releases](https://github.com/jogncena/jogncena.githu
 
 Jeder Push baut automatisch eine neue Windows-Version (die Versionsnummer steht im Spiel unten rechts).
 
-## 📍 Stand: Meilenstein M0 „Erste Seemeile“ ✅
+## 📍 Stand: M0.2 „Tag & Nacht“ ✅
 
 | | |
 |---|---|
-| ![](docs/screenshots/rowing.jpg) | ![](docs/screenshots/overview.jpg) |
-| Ruderboot mit Auftriebsphysik | Inselwelt in der Dämmerung |
-| ![](docs/screenshots/underwater.jpg) | ![](docs/screenshots/mage.jpg) |
-| Tauchen zum Wrack (Atemluft!) | Klassen: Pirat, Ninja, Magier |
+| ![](docs/screenshots/rowing.jpg) | ![](docs/screenshots/jungle.jpg) |
+| Sonniger Tag auf dem Meer | Dschungelinsel „Mangrovenschlund“ |
+| ![](docs/screenshots/campfire_night.jpg) | ![](docs/screenshots/ghost_ship.jpg) |
+| Lagerfeuer: rasten, speichern, aufsteigen | Wer nachts nicht rastet, trifft Geisterschiffe |
 
-**Steuerung:** WASD laufen/rudern · Maus Kamera · Shift sprinten · Leertaste springen/klettern/auftauchen · C tauchen · E benutzen · R Boot aufrichten · Tab Seesack · F1 Hilfe
+**Steuerung:** WASD laufen/rudern · Maus Kamera · Shift sprinten · Leertaste springen/klettern/auftauchen · C tauchen · E benutzen (Boot, Truhe, **Lagerfeuer**) · R Boot aufrichten · Tab Seesack · F1 Hilfe · N (Titel) neues Spiel
 
 ## 📚 Planung
 
 | Dokument | Inhalt |
 |----------|--------|
-| [01 Game Design](docs/01_GAME_DESIGN.md) | Vision, Welt & Lore, Fraktionen, Klassen, Items, Abyssfrüchte, Schiffe, Kampf, Tauchen, Basisbau, Multiplayer |
+| [01 Game Design](docs/01_GAME_DESIGN.md) | Tag & Nacht, Lagerfeuer, Geisterschiffe, Charakter-Editor, Kleidung mit Werten, Crafting, Fruchtbäume, Inseln mit Aufgaben, Schiffe, Multiplayer |
 | [02 Roadmap](docs/02_ROADMAP.md) | Meilensteine M0–M10, Versionierung |
 | [03 Arbeitsteilung](docs/03_ARBEITSTEILUNG.md) | Wer macht was (Claude / ChatGPT / du), Grafik-Kreislauf, Qualitätsstandards |
 | [04 Art Bible](docs/04_ART_BIBLE.md) | Stil, Palette, technische Vorgaben für alle Grafiken |
-| [05 ChatGPT-Aufträge](docs/05_CHATGPT_AUFTRAEGE.md) | Kopierfertige Prompts für das erste Grafik-Paket |
+| [05 ChatGPT als Lead Artist](docs/05_CHATGPT_AUFTRAEGE.md) | **Master-Prompt** für ChatGPT + Auftrags-Backlog |
 | [06 Technik](docs/06_TECHNIK.md) | Engine, Architektur, Multiplayer-Plan, Build-Pipeline |
 
 ## 👥 Team

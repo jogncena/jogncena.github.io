@@ -5,7 +5,7 @@ Nutzung:
     python3 tools/validate_assets.py art/incoming/            # Ordner
     python3 tools/validate_assets.py art/incoming/shp_rowboat.glb
 
-Prüft: Dateiname, Dreiecks-Budget, Materialnamen (nur M_<palette>, max. 8),
+Prüft: Dateiname, Dreiecks-Budget, Materialnamen (M_<palette> oder T_<name>, max. 8),
 Pflicht-Unterobjekte, grobe Maße. Ohne externe Abhängigkeiten.
 Exit-Code 1, wenn mindestens ein Asset durchfällt.
 """
@@ -20,27 +20,31 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PALETTE = {k for k in json.loads((ROOT / "game/data/palette.json").read_text(encoding="utf-8")) if not k.startswith("_")}
 
-NAME_RE = re.compile(r"^(chr|shp|wpn|arm|env|prop|fx)_[a-z0-9_]+\.glb$")
+NAME_RE = re.compile(r"^(chr|clo|shp|wpn|env|prop|fx)_[a-z0-9_]+\.glb$")
 
 # (min, max) Dreiecke je Präfix; spezielle IDs überschreiben das
+# Art Bible v2 (weicher Stil, mittlere Polygonzahl)
 BUDGET = {
-    "chr": (1500, 4000), "wpn": (100, 800), "arm": (100, 800), "prop": (50, 2000),
-    "env": (60, 6000), "fx": (20, 1500), "shp": (800, 30000),
+    "chr": (300, 9000), "clo": (300, 4000), "wpn": (300, 2500), "prop": (100, 4000),
+    "env": (200, 15000), "fx": (20, 3000), "shp": (1500, 45000),
 }
 BUDGET_ID = {
-    "shp_rowboat": (800, 2500), "shp_sloop": (3000, 8000), "shp_brigantine": (6000, 14000),
-    "prop_chest_01": (300, 1200), "prop_barrel_01": (80, 400),
+    "shp_rowboat": (1500, 5000), "shp_sloop": (6000, 20000), "shp_ghost_sloop": (6000, 20000),
+    "prop_chest_01": (500, 4000), "prop_barrel_01": (100, 1500), "prop_campfire_01": (500, 4000),
 }
+BUDGET_PREFIX_ID = {"chr_body": (4000, 9000)}
 # grobe erwartete Größe (längste Kante in m)
 SIZE_ID = {
-    "shp_rowboat": (3.0, 4.6), "shp_sloop": (10.0, 18.0), "prop_chest_01": (0.8, 1.3),
-    "prop_barrel_01": (0.7, 1.1),
+    "shp_rowboat": (3.0, 4.6), "shp_sloop": (10.0, 18.0), "shp_ghost_sloop": (10.0, 20.0),
+    "prop_chest_01": (0.8, 1.3), "prop_barrel_01": (0.7, 1.1), "prop_campfire_01": (1.0, 4.0),
 }
-SIZE_PREFIX = {"chr": (1.4, 2.6), "wpn": (0.2, 2.2), "prop": (0.1, 6.0), "env": (0.3, 40.0)}
+SIZE_PREFIX = {"chr_body": (1.5, 2.1), "wpn": (0.2, 2.2), "prop": (0.1, 6.0), "env": (0.3, 80.0)}
 REQUIRED = {
     "shp_rowboat": ["oar_L", "oar_R"],
     "shp_sloop": ["hull", "mast_1", "sail_main", "helm"],
     "prop_chest_01": ["lid"],
+    "prop_campfire_01": ["fire"],
+    "shp_ghost_sloop": ["hull", "mast_1", "sail_main", "helm"],
 }
 MAX_MATERIALS = 8
 # Objekte, deren Ursprung in der Mitte liegt (schwimmen/rollen)
@@ -159,32 +163,42 @@ def check(path: Path) -> tuple[list[str], dict | None]:
         return [f"Datei nicht lesbar: {e}"], None
     info = analyse(gltf)
 
-    lo, hi = BUDGET_ID.get(asset_id, BUDGET.get(prefix, (1, 50000)))
+    budget = BUDGET.get(prefix, (1, 50000))
+    for pre, b in BUDGET_PREFIX_ID.items():
+        if asset_id.startswith(pre):
+            budget = b
+    lo, hi = BUDGET_ID.get(asset_id, budget)
     if not lo <= info["tris"] <= hi:
         problems.append(f"{info['tris']} Dreiecke – Budget {lo}–{hi}")
 
     mats = info["materials"]
     if len(mats) > MAX_MATERIALS:
         problems.append(f"{len(mats)} Materialien – maximal {MAX_MATERIALS}")
-    bad = sorted({m for m in mats if not (m.split(".")[0].startswith("M_") and m.split(".")[0][2:] in PALETTE)})
+    def ok_mat(m: str) -> bool:
+        base = m.split(".")[0]
+        return (base.startswith("M_") and base[2:] in PALETTE) or (base.startswith("T_") and len(base) > 2)
+    bad = sorted({m for m in mats if not ok_mat(m)})
     if bad:
         shown = ", ".join(f"'{m}'" for m in bad[:5]) + (f" (+{len(bad) - 5} weitere)" if len(bad) > 5 else "")
-        problems.append(f"Material {shown} nicht erlaubt – nur M_<palette> (z. B. M_wood_dark)")
+        problems.append(f"Material {shown} nicht erlaubt – nur M_<palette> (z. B. M_wood_dark) oder T_<name> mit Textur")
 
     for req in REQUIRED.get(asset_id, []):
         if req not in info["node_names"]:
             problems.append(f"Pflicht-Objekt '{req}' fehlt")
 
     longest = max(info["size"]) if info["size"] else 0
-    rng = SIZE_ID.get(asset_id, SIZE_PREFIX.get(prefix))
+    rng = SIZE_ID.get(asset_id, SIZE_PREFIX.get("chr_body" if asset_id.startswith("chr_body") else prefix))
     if rng and not rng[0] <= longest <= rng[1]:
         problems.append(f"Größe {longest:.2f} m (längste Kante) – erwartet {rng[0]}–{rng[1]} m. Maßstab 1 Einheit = 1 m?")
 
-    if prefix in ("chr", "prop", "env") and asset_id not in ORIGIN_CENTER and info["tris"] and abs(info["min"][1]) > 0.35:
+    if (asset_id.startswith("chr_body") or prefix in ("prop", "env")) and asset_id not in ORIGIN_CENTER and info["tris"] and abs(info["min"][1]) > 0.35:
         problems.append(f"Ursprung nicht am Boden (tiefster Punkt liegt bei y={info['min'][1]:.2f} m)")
 
-    if prefix == "chr":
-        needed = {"idle", "walk", "run", "swim"}
+    if asset_id.startswith("chr_body") or prefix == "clo":
+        if not any(n == "Armature" or n.startswith("Armature") for n in info["node_names"]) and not gltf.get("skins"):
+            problems.append("Skelett 'Armature' fehlt (Figuren und Kleidung müssen auf das gemeinsame Skelett gewichtet sein)")
+    if asset_id.startswith("chr_body"):
+        needed = {"idle", "walk", "run", "swim", "row", "sit_campfire"}
         have = set(info["animations"])
         if not needed <= have:
             problems.append(f"Animationen fehlen: {', '.join(sorted(needed - have))}")

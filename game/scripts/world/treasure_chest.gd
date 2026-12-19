@@ -50,10 +50,20 @@ func get_prompt(_player: Node3D) -> String:
 	return "" if opened else "[E] Truhe öffnen"
 
 
+## Beim Laden: Truhe ist schon leer (ohne Belohnung).
+func set_opened_silent() -> void:
+	opened = true
+	if _lid:
+		_lid.rotation_degrees.x = 105.0
+	_glow.light_energy = 0.0
+
+
 func interact(_player: Node3D) -> void:
 	if opened:
 		return
 	opened = true
+	Game.opened_chests.append(str(name))
+	Game.add_xp(40 if allow_fruit else 25)
 	if _lid:
 		var tw := create_tween()
 		tw.tween_property(_lid, "rotation_degrees:x", 105.0, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

@@ -195,10 +195,17 @@ func _update_breath(delta: float) -> void:
 			health -= 12.0 * delta
 	else:
 		breath = minf(1.0, breath + delta / 3.0)
-		health = minf(100.0, health + 2.0 * delta)
+		health = minf(Game.max_health(), health + 2.0 * delta)
 	stats_changed.emit(health, breath, underwater)
 	if health <= 0.0:
 		_respawn("Du bist ertrunken. Das Meer gibt dich noch einmal frei ...")
+
+
+## Geisterkälte, Gegnertreffer usw.
+func take_damage(amount: float, reason: String = "") -> void:
+	health -= amount
+	if health <= 0.0:
+		_respawn(reason if reason != "" else "Du bist gefallen. Du erwachst am letzten Lagerfeuer ...")
 
 
 func _respawn(text: String) -> void:
@@ -206,7 +213,7 @@ func _respawn(text: String) -> void:
 		exit_boat()
 	global_transform = spawn_point
 	velocity = Vector3.ZERO
-	health = 100.0
+	health = Game.max_health()
 	breath = 1.0
 	state = State.GROUND
 	Game.notify(text)
