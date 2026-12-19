@@ -1,0 +1,18 @@
+{
+  "_info": "Item-Datenbank (Prototyp). class: pirate | ninja | mage | knight | any. slot: melee | ranged | armor | head | trinket | fruit | consumable",
+  "items": [
+    {"id": "wpn_cutlass_rusty", "name": "Rostiges Entermesser", "class": "pirate", "slot": "melee", "rarity": "common", "desc": "Hat schon bessere Tage und schlimmere Hälse gesehen."},
+    {"id": "wpn_pistol_flintlock", "name": "Steinschlosspistole", "class": "pirate", "slot": "ranged", "rarity": "common", "desc": "Ein Schuss, dann Pulverdampf und Gebete."},
+    {"id": "wpn_blunderbuss", "name": "Donnerbüchse", "class": "pirate", "slot": "ranged", "rarity": "rare", "desc": "Streut Blei wie ein betrunkener Sämann."},
+    {"id": "wpn_katana_splinter", "name": "Splitterkatana", "class": "ninja", "slot": "melee", "rarity": "common", "desc": "Die Klinge ist schartig, der Wille nicht."},
+    {"id": "wpn_bow_short", "name": "Nebelbogen", "class": "ninja", "slot": "ranged", "rarity": "common", "desc": "Leise wie Nebel auf dem Wasser."},
+    {"id": "wpn_shuriken_set", "name": "Rabenschwingen-Shuriken", "class": "ninja", "slot": "ranged", "rarity": "rare", "desc": "Sieben Sterne, sieben Wunden."},
+    {"id": "wpn_wand_driftwood", "name": "Treibholz-Zauberstab", "class": "mage", "slot": "ranged", "rarity": "common", "desc": "Riecht nach Salz und alter Magie."},
+    {"id": "wpn_staff_ash", "name": "Aschenstab", "class": "mage", "slot": "melee", "rarity": "rare", "desc": "Glimmt, wenn man ihn wütend macht."},
+    {"id": "wpn_longsword_iron", "name": "Eisernes Langschwert", "class": "knight", "slot": "melee", "rarity": "common", "desc": "Geschmiedet im Eisenhafen, gestempelt vom Orden."},
+    {"id": "arm_tricorn", "name": "Verbeulter Dreispitz", "class": "pirate", "slot": "head", "rarity": "common", "desc": "Mit Einschussloch. Nicht vom Vorbesitzer."},
+    {"id": "trk_compass_cursed", "name": "Verfluchter Kompass", "class": "any", "slot": "trinket", "rarity": "epic", "desc": "Zeigt nicht nach Norden. Zeigt auf etwas, das dich will."},
+    {"id": "con_rum", "name": "Flasche Grog", "class": "any", "slot": "consumable", "rarity": "common", "desc": "Heilt ein wenig. Und ein wenig zu viel."},
+    {"id": "fruit_ember", "name": "Glutfrucht (unbekannt)", "class": "any", "slot": "fruit", "rarity": "legendary", "desc": "Warm wie ein Herz. Pulsiert. Wer sie isst, wird vom Meer gehasst."}
+  ]
+}

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saltgrave – Piratenabenteuer in ewiger Dämmerung</title>
+<meta name="description" content="Saltgrave: ein düsteres Low-Poly-Piratenabenteuer. Neueste Windows-Version herunterladen.">
+<style>
+  :root {
+    --sky-top: #1E1A33; --sky-mid: #5A4066; --horizon: #D98C5F;
+    --sea: #1F4E5A; --sea-deep: #0E2A36; --gold: #E0B54A; --paper: #D9D2C0;
+    --lantern: #FFB347; --wood: #4A3020;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--paper); font-family: Georgia, "Times New Roman", serif;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 38%, #8a5a5a 52%, var(--sea) 53%, var(--sea-deep) 100%) fixed;
+    min-height: 100vh; line-height: 1.55;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 56px 20px 80px; }
+  h1 { font-size: clamp(48px, 9vw, 104px); letter-spacing: .06em; margin: 0; color: var(--gold);
+       text-shadow: 0 4px 0 #2b1a10, 0 10px 30px rgba(0,0,0,.6); text-align: center; }
+  .tag { text-align: center; font-size: 1.25rem; margin: 6px 0 36px; opacity: .9; }
+  .download { display: block; width: fit-content; margin: 0 auto 10px; padding: 18px 34px;
+    background: var(--lantern); color: #22140a; font-weight: bold; font-size: 1.35rem;
+    text-decoration: none; border-radius: 10px; border: 3px solid #2b1a10;
+    box-shadow: 0 6px 0 #2b1a10, 0 0 40px rgba(255,179,71,.45); }
+  .download:hover { transform: translateY(2px); box-shadow: 0 4px 0 #2b1a10, 0 0 50px rgba(255,179,71,.6); }
+  .small { text-align: center; font-size: .92rem; opacity: .8; }
+  .small a { color: var(--gold); }
+  .hero { width: 100%; border-radius: 12px; border: 3px solid #2b1a10; margin: 34px 0 10px;
+          box-shadow: 0 16px 50px rgba(0,0,0,.55); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .grid figure { margin: 0; background: rgba(14,42,54,.75); border-radius: 10px; overflow: hidden; border: 2px solid #2b1a10; }
+  .grid img { width: 100%; display: block; }
+  .grid figcaption { padding: 8px 12px; font-size: .92rem; }
+  section { margin-top: 44px; background: rgba(14,42,54,.72); padding: 22px 26px; border-radius: 12px; border: 2px solid #2b1a10; }
+  h2 { color: var(--gold); margin-top: 0; }
+  ul { padding-left: 1.2em; }
+  a { color: var(--gold); }
+  .status { display: inline-block; padding: 2px 10px; border-radius: 99px; background: #3E5A36; font-size: .85rem; }
+  footer { text-align: center; margin-top: 48px; opacity: .6; font-size: .85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>SALTGRAVE</h1>
+  <p class="tag">Vom Ruderboot zur Galeone. Pirat, Ninja, Magier oder Ritter. Eine See voller Flüche.</p>
+
+  <a class="download" href="https://github.com/jogncena/jogncena.github.io/releases/latest/download/Saltgrave-Windows.zip">⚓ Neueste Version für Windows</a>
+  <p class="small">ZIP entpacken → <b>Saltgrave.exe</b> starten · SmartScreen: „Weitere Informationen“ → „Trotzdem ausführen“<br>
+     <a href="https://github.com/jogncena/jogncena.github.io/releases">Alle Versionen</a></p>
+
+  <img class="hero" src="docs/screenshots/dock.jpg" alt="Steg mit Laternen, Ruderboot und Schaluppe in der Dämmerung">
+
+  <div class="grid">
+    <figure><img src="docs/screenshots/rowing.jpg" alt="Ruderboot auf dem Meer"><figcaption>Rudern mit echter Auftriebsphysik</figcaption></figure>
+    <figure><img src="docs/screenshots/underwater.jpg" alt="Tauchen zum Wrack"><figcaption>Tauchen nach versunkenen Schätzen</figcaption></figure>
+    <figure><img src="docs/screenshots/overview.jpg" alt="Inselwelt"><figcaption>Die Zerbrochene See</figcaption></figure>
+    <figure><img src="docs/screenshots/ninja.jpg" alt="Ninja-Klasse"><figcaption>Wähle deinen Weg</figcaption></figure>
+  </div>
+
+  <section>
+    <h2>Stand <span class="status">M0 „Erste Seemeile“ ✓</span></h2>
+    <ul>
+      <li>Stilisierter Low-Poly-Ozean, Boote schwimmen physikalisch</li>
+      <li>Ruderboot, Laufen, Schwimmen, Tauchen mit Atemluft, Klettern</li>
+      <li>Inseln, Schatztruhen, Wrack mit erster Abyssfrucht</li>
+      <li>Klassen Pirat / Ninja / Magier</li>
+    </ul>
+    <p>Als Nächstes: <b>M1 „Klinge &amp; Pulver“</b> – Kampf mit Säbel, Pistole, Bogen und Zauberstab, erste Gegner, echte Grafik.</p>
+  </section>
+
+  <section>
+    <h2>Das Spiel</h2>
+    <p>Die Welt hängt in ewiger Dämmerung, seit der Meeresgott im Salzgrab versank. Aus seinen Knochen wachsen
+       <b>Abyssfrüchte</b>, die gewaltige Kräfte schenken – doch wer eine isst, wird vom Meer gehasst.
+       Piraten, Ritter, Magier und Ninjas kämpfen um die Inseln. Du startest mit nichts als einem Ruderboot.</p>
+    <ul>
+      <li>Schiffe upgraden: Ruderboot → Schaluppe → Brigantine → Fregatte → Galeone</li>
+      <li>Live-Schiffskämpfe mit Kanonen, Lecks, Kentern und Entern</li>
+      <li>Markt, Burg und Kolosseum im Kronmeer</li>
+      <li>Eigene Insel kaufen und bebauen</li>
+      <li>Später: Koop und geteilte Welt mit Freunden</li>
+    </ul>
+    <p><a href="https://github.com/jogncena/jogncena.github.io/blob/HEAD/README.md">Planung &amp; Dokumente auf GitHub</a></p>
+  </section>
+
+  <footer>Saltgrave (Arbeitstitel) · Indie-Projekt · gebaut mit Godot</footer>
+</main>
+</body>
+</html>

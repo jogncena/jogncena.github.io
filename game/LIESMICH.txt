@@ -1,0 +1,30 @@
+SALTGRAVE - Prototyp M0 "Erste Seemeile"
+========================================
+
+Starten:  Saltgrave.exe doppelklicken.
+Windows-SmartScreen warnt bei unsignierten Indie-Spielen:
+"Weitere Informationen" -> "Trotzdem ausfuehren".
+
+Steuerung
+---------
+1 / 2 / 3      Klasse waehlen (Pirat / Ninja / Magier) - im Titelbildschirm
+Klick/Leertaste  Spiel starten
+WASD           laufen / rudern
+Maus           Kamera, Mausrad = Zoom
+Shift          sprinten / schneller schwimmen
+Leertaste      springen / auftauchen / an Steg & Felsen hochklettern
+C oder Strg    tauchen
+E              benutzen (Boot, Truhe, Schaluppe)
+R              Boot aufrichten (wenn gekentert)
+Tab / I        Seesack (Inventar)
+F1             Hilfe
+Esc            Pause / Beenden
+
+Ziel in M0
+----------
+- Steig ins Ruderboot am Steg und erkunde die Inseln.
+- Finde die Schatztruhen (Gold + Items passend zu deiner Klasse).
+- Oestlich vom Steg liegt ein Wrack am Meeresgrund. Was leuchtet da?
+
+Neueste Version immer hier:
+https://github.com/jogncena/jogncena.github.io/releases/latest/download/Saltgrave-Windows.zip
